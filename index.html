@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Winter Games 2026 – Live Punktekarte & Matchplan</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --border: #283655;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #22d3ee;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #d97706;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 88px;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .status-pill.live .status-dot {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .status-pill.error .status-dot {
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Live Now Banner */
+    .live-banner {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(34, 211, 238, 0.14));
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .live-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .live-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .live-tag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .live-game-name {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .live-my-match {
+      background: rgba(11, 17, 32, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .live-my-match strong {
+      color: var(--accent);
+    }
+
+    .mini-link-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Error Banner */
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
+    /* Player Selector Hero Card */
+    .hero-card {
+      background: linear-gradient(135deg, #1e293b 0%, #172038 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .hero-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    select, input[type="number"], input[type="text"], input[type="password"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: rgba(11, 17, 32, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .stat-box .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--accent);
+    }
+
+    .stat-box .stat-value.rank-val {
+      color: var(--gold);
+    }
+
+    /* Game Cards */
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s;
+    }
+
+    .game-card.is-active-game {
+      border-color: rgba(34, 211, 238, 0.55);
+    }
+
+    .game-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .game-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .game-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
+      background: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .badge.swiss { background: rgba(34, 211, 238, 0.14); color: #67e8f9; border-color: rgba(34, 211, 238, 0.3); }
+    .badge.mk { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .badge.challengers { background: rgba(236, 72, 153, 0.15); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.35); }
+    .badge.slf { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+
+    .game-points-pill {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .game-points-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .game-points-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .game-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 0 0 12px 0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input-row input, .input-row select {
+      flex: 1;
+    }
+
+    .clear-btn {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* SLF Calculator */
+    .slf-toggle {
+      margin-top: 10px;
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--accent);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .slf-calc {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .slf-calc.open {
+      display: block;
+    }
+
+    .slf-legend {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .slf-round {
+      background: rgba(11, 17, 32, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .slf-round-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+
+    .slf-cats {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 420px) {
+      .slf-cats {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .slf-cell {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .slf-cell span {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 500;
+      opacity: 0.7;
+    }
+
+    .slf-cell[data-val="1"] { background: rgba(245, 158, 11, 0.2); border-color: var(--warning); color: #fde68a; }
+    .slf-cell[data-val="2"] { background: rgba(16, 185, 129, 0.22); border-color: var(--success); color: #6ee7b7; }
+    .slf-cell[data-val="3"] { background: rgba(99, 102, 241, 0.3); border-color: var(--primary); color: #c7d2fe; }
+
+    /* Swiss Matchplan Styles */
+    .round-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .round-tabs::-webkit-scrollbar { display: none; }
+
+    .round-tab {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .round-tab.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .match-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .match-card.my-match {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.28);
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.08), var(--surface));
+    }
+
+    .match-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .match-player-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .match-player-btn .mp-sub {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .match-player-btn.winner {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--success);
+      color: #a7f3d0;
+    }
+
+    .match-player-btn.winner .mp-sub {
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    .match-player-btn.loser {
+      opacity: 0.55;
+    }
+
+    .match-draw-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+    }
+
+    .match-draw-btn.selected {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--warning);
+      color: #fde68a;
+    }
+
+    .bye-box {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px dashed rgba(16, 185, 129, 0.45);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .swiss-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .swiss-table th {
+      text-align: left;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .swiss-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid rgba(40, 54, 85, 0.5);
+    }
+
+    .swiss-table tr.is-me-row {
+      background: rgba(34, 211, 238, 0.1);
+    }
+
+    .swiss-table td.num, .swiss-table th.num {
+      text-align: right;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Leaderboard */
+    .filter-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lb-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+
+    .lb-item.is-me {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25);
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+    }
+
+    .rank-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .rank-1 { background: rgba(251, 191, 36, 0.2); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.45); }
+    .rank-2 { background: rgba(203, 213, 225, 0.18); color: var(--silver); border: 1px solid rgba(203, 213, 225, 0.4); }
+    .rank-3 { background: rgba(217, 119, 6, 0.2); color: #fb923c; border: 1px solid rgba(217, 119, 6, 0.45); }
+
+    .lb-name-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lb-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .me-tag {
+      font-size: 0.65rem;
+      background: rgba(34, 211, 238, 0.2);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .lb-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .lb-score {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .lb-score-main {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .lb-score-unit {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .lb-details {
+      display: none;
+      padding: 0 14px 14px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.45);
+    }
+
+    .lb-item.expanded .lb-details {
+      display: block;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    .detail-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+
+    .detail-chip-name {
+      color: var(--text-muted);
+    }
+
+    .detail-chip-val {
+      font-weight: 700;
+    }
+
+    /* Generic Card & Buttons */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.05rem;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.success { background: var(--success); color: #042f2e; }
+    .btn.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn.danger { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .btn.full { width: 100%; }
+
+    .admin-player-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .admin-player-row input {
+      padding: 10px 12px;
+      font-size: 0.94rem;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn.del {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(19, 28, 49, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .nav-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 4px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn .nav-ico {
+      font-size: 1.22rem;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--success);
+      color: #042f2e;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .muted-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🏆</div>
+        <div>
+          <h1>Winter Games 2026</h1>
+          <div class="brand-sub" id="playerCountSubtitle">Lade Spieler...</div>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="statusText">Verbinde...</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="error-banner" id="errorBanner"></div>
+
+    <!-- LIVE BANNER (visible on Scorecard & Leaderboard) -->
+    <div id="globalLiveBanner"></div>
+
+    <!-- TAB 1: PUNKTE EINTRAGEN -->
+    <section id="tab-scorecard" class="tab-view active">
+      <div class="hero-card">
+        <label class="hero-label" for="playerSelect">Wer bist du?</label>
+        <select id="playerSelect"></select>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <div class="stat-label">Aktueller Platz</div>
+            <div class="stat-value rank-val" id="myRankDisplay">–</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Gesamtpunkte</div>
+            <div class="stat-value" id="myTotalDisplay">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="gamesContainer"></div>
+    </section>
+
+    <!-- TAB 2: MATCHPLAN & SCHWEIZER SYSTEM -->
+    <section id="tab-matchplan" class="tab-view">
+      <div class="card">
+        <h2>🎯 Aktuelles Spiel im Turnier</h2>
+        <div id="activeGameControlWrap"></div>
+      </div>
+
+      <div class="filter-scroll" id="swissGameTabs"></div>
+      <div id="swissMainContainer"></div>
+    </section>
+
+    <!-- TAB 3: LIVE-RANGLISTE -->
+    <section id="tab-leaderboard" class="tab-view">
+      <div class="filter-scroll" id="lbFilters"></div>
+      <div class="lb-list" id="lbList"></div>
+    </section>
+
+    <!-- TAB 4: ADMIN / SPIELER -->
+    <section id="tab-admin" class="tab-view">
+      <div class="card" id="adminLockCard">
+        <h2>🔒 Admin-Bereich entsperren</h2>
+        <p class="muted-note">
+          Zum Steuern des aktuellen Spiels, Auslosen der Schweizer-System-Runden, Umbenennen von Spielern oder Zurücksetzen. (Standard-PIN: <strong>1234</strong>)
+        </p>
+        <div class="input-row" style="margin-top: 12px;">
+          <input type="password" inputmode="numeric" id="pinInput" placeholder="Admin-PIN eingeben" />
+          <button class="btn" id="unlockBtn">Öffnen</button>
+        </div>
+        <div id="pinError" style="color: #fca5a5; font-size: 0.82rem; margin-top: 8px; display: none;">
+          Falsche PIN. Bitte erneut versuchen.
+        </div>
+      </div>
+
+      <div id="adminPanel" style="display: none;">
+        <div class="card">
+          <h2>👥 Spieler verwalten (<span id="adminPlayerCount">0</span> aktiv)</h2>
+          <p class="muted-note" style="margin-bottom: 12px;">
+            Wenn Spieler ausfallen und entfernt werden, passen sich die Schweizer-System-Punkte automatisch an die neue Spielerzahl an.
+          </p>
+          <div id="adminPlayersList"></div>
+          <div class="input-row" style="margin-top: 12px;">
+            <input type="text" id="newPlayerName" placeholder="Neuer Spielername..." />
+            <button class="btn" id="addPlayerBtn">+ Hinzufügen</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🔑 Admin-PIN ändern</h2>
+          <div class="input-row">
+            <input type="text" inputmode="numeric" id="newPinInput" placeholder="Neue PIN (z. B. 4 Ziffern)" />
+            <button class="btn secondary" id="savePinBtn">Speichern</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>⚠️ Turnier zurücksetzen</h2>
+          <p class="muted-note" style="margin-bottom: 12px;">
+            Löscht alle eingetragenen Punkte und alle Schweizer-System-Runden. Die Spielernamen bleiben erhalten.
+          </p>
+          <button class="btn danger full" id="resetScoresBtn">Alle Punkte & Runden zurücksetzen</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="scorecard">
+        <span class="nav-ico">🎮</span>
+        <span>Punkte</span>
+      </button>
+      <button class="nav-btn" data-tab="matchplan">
+        <span class="nav-ico">⚔️</span>
+        <span>Matchplan</span>
+      </button>
+      <button class="nav-btn" data-tab="leaderboard">
+        <span class="nav-ico">🏆</span>
+        <span>Rangliste</span>
+      </button>
+      <button class="nav-btn" data-tab="admin">
+        <span class="nav-ico">⚙️</span>
+        <span>Spieler</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast">Gespeichert ✓</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      onSnapshot,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      getDoc,
+      getDocs,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBwCzb428KIe3A3HlFpkhSddzfRFmFwKAE",
+      authDomain: "gaming-turnier.firebaseapp.com",
+      projectId: "gaming-turnier",
+      storageBucket: "gaming-turnier.firebasestorage.app",
+      messagingSenderId: "1069553922177",
+      appId: "1:1069553922177:web:a6cf5dbe04d376e9711d80",
+      measurementId: "G-76BXLFEEQ4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const GAMES = [
+      {
+        id: "challengers",
+        name: "Challengers!",
+        type: "challengers",
+        badge: "Fan-Skala (Max = 100)",
+        badgeClass: "challengers",
+        desc: "Trage deine erhaltenen Fans ein. Der höchste Wert aller Spieler entspricht 100 Punkten."
+      },
+      {
+        id: "mariokart",
+        name: "Mario Kart World",
+        type: "mk",
+        badge: "60 Pkt. → 100 Pkt.",
+        badgeClass: "mk",
+        desc: "Trage deine Mario-Kart-Punkte nach 4 Strecken ein (max. 60 Punkte = 100 Turnierpunkte)."
+      },
+      {
+        id: "mariotennis",
+        name: "Mario Tennis Fever",
+        type: "swiss",
+        badge: "Schweizer System · 4 Runden",
+        badgeClass: "swiss",
+        desc: "4 Runden Schweizer System. Platz 1 = 100 Pkt., letzter Platz = 0 Pkt."
+      },
+      {
+        id: "overcooked",
+        name: "Overcooked 2",
+        type: "swiss",
+        badge: "Schweizer System · 4 Runden",
+        badgeClass: "swiss",
+        desc: "4 Runden Schweizer System. Platz 1 = 100 Pkt., letzter Platz = 0 Pkt."
+      },
+      {
+        id: "warioware",
+        name: "Wario Ware Move it!",
+        type: "swiss",
+        badge: "Schweizer System · 4 Runden",
+        badgeClass: "swiss",
+        desc: "4 Runden Schweizer System. Platz 1 = 100 Pkt., letzter Platz = 0 Pkt."
+      },
+      {
+        id: "slf",
+        name: "Stadt Land Fluss",
+        type: "slf",
+        badge: "1:1 Übernahme (6×8)",
+        badgeClass: "slf",
+        desc: "6 Runden à 8 Kategorien (0 / 1 / 2 / 3 Pkt.). Punkte werden 1:1 übernommen (über 100 möglich)."
+      }
+    ];
+
+    const SWISS_GAMES = GAMES.filter(g => g.type === "swiss");
+    const MAX_SWISS_ROUNDS = 4;
+
+    let players = [];
+    let swissData = {}; // { mariotennis: {...}, overcooked: {...}, warioware: {...} }
+    let activeGameId = "";
+    let selectedSwissGameId = "mariotennis";
+    let viewedSwissRound = {}; // { mariotennis: 1 }
+    let activeTab = "scorecard";
+    let selectedPlayerId = localStorage.getItem("gt_selected_player") || "";
+    let activeLeaderboardFilter = "total";
+    let expandedPlayerIds = new Set();
+    let adminPin = "1234";
+    let isAdminUnlocked = sessionStorage.getItem("gt_admin_unlocked") === "1";
+    let slfCalcOpen = false;
+    let saveTimers = {};
+
+    const numFmt = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
+    function fmt(n) {
+      return numFmt.format(Math.round(n * 10) / 10);
+    }
+
+    function showToast(msg = "Gespeichert ✓") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function setStatus(state, text) {
+      const pill = document.getElementById("statusPill");
+      pill.className = "status-pill " + state;
+      document.getElementById("statusText").textContent = text;
+    }
+
+    function showError(msg) {
+      const banner = document.getElementById("errorBanner");
+      banner.style.display = "block";
+      banner.innerHTML = msg;
+    }
+
+    function hideError() {
+      document.getElementById("errorBanner").style.display = "none";
+    }
+
+    function getPlayerName(pid) {
+      const p = players.find(x => x.id === pid);
+      return p ? p.name : "Unbekannt";
+    }
+
+    function switchTab(target) {
+      activeTab = target;
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === target);
+      });
+      document.querySelectorAll(".tab-view").forEach(v => {
+        v.classList.toggle("active", v.id === "tab-" + target);
+      });
+      renderGlobalLiveBanner();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================
+    // SWISS SYSTEM ENGINE (4 ROUNDS, NO-REMATCH BACKTRACKING)
+    // =========================================================
+    function computeSwissStandings(gameId) {
+      const docData = swissData[gameId];
+      const rounds = docData?.rounds || [];
+
+      const stats = {};
+      for (const p of players) {
+        stats[p.id] = {
+          id: p.id,
+          name: p.name,
+          played: 0,
+          wins: 0,
+          draws: 0,
+          losses: 0,
+          byes: 0,
+          pts: 0,
+          buchholz: 0,
+          opponents: new Set(),
+          hadBye: false
+        };
+      }
+
+      for (const r of rounds) {
+        for (const m of (r.matches || [])) {
+          const s1 = stats[m.p1];
+          const s2 = m.p2 ? stats[m.p2] : null;
+
+          if (m.winner === "bye" && s1) {
+            s1.byes += 1;
+            s1.wins += 1;
+            s1.played += 1;
+            s1.pts += 1;
+            s1.hadBye = true;
+            continue;
+          }
+
+          if (s1 && s2) {
+            s1.opponents.add(s2.id);
+            s2.opponents.add(s1.id);
+          }
+
+          if (m.winner === "p1") {
+            if (s1) { s1.wins += 1; s1.played += 1; s1.pts += 1; }
+            if (s2) { s2.losses += 1; s2.played += 1; }
+          } else if (m.winner === "p2") {
+            if (s2) { s2.wins += 1; s2.played += 1; s2.pts += 1; }
+            if (s1) { s1.losses += 1; s1.played += 1; }
+          } else if (m.winner === "draw") {
+            if (s1) { s1.draws += 1; s1.played += 1; s1.pts += 0.5; }
+            if (s2) { s2.draws += 1; s2.played += 1; s2.pts += 0.5; }
+          }
+        }
+      }
+
+      // Compute Buchholz (sum of opponents' match points)
+      for (const id of Object.keys(stats)) {
+        let bh = 0;
+        for (const oppId of stats[id].opponents) {
+          if (stats[oppId]) bh += stats[oppId].pts;
+        }
+        stats[id].buchholz = bh;
+      }
+
+      const list = Object.values(stats).sort((a, b) => {
+        if (b.pts !== a.pts) return b.pts - a.pts;
+        if (b.buchholz !== a.buchholz) return b.buchholz - a.buchholz;
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        return a.name.localeCompare(b.name, "de");
+      });
+
+      // Assign standard competition ranks (ties share rank)
+      let currentRank = 1;
+      for (let i = 0; i < list.length; i++) {
+        if (i > 0) {
+          const prev = list[i - 1];
+          if (list[i].pts !== prev.pts || list[i].buchholz !== prev.buchholz) {
+            currentRank = i + 1;
+          }
+        }
+        list[i].rank = currentRank;
+      }
+
+      return list;
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function generateSwissRoundMatches(gameId, roundNumber) {
+      if (players.length < 2) return [];
+
+      let ordered = [];
+      const standings = computeSwissStandings(gameId);
+
+      if (roundNumber === 1) {
+        ordered = shuffleArray(standings);
+      } else {
+        // Group by same points, shuffle within same score group for variety, sort by pts & buchholz
+        ordered = [...standings].map(s => ({ ...s, rnd: Math.random() })).sort((a, b) => {
+          if (b.pts !== a.pts) return b.pts - a.pts;
+          if (b.buchholz !== a.buchholz) return b.buchholz - a.buchholz;
+          return a.rnd - b.rnd;
+        });
+      }
+
+      const matches = [];
+      let pool = [...ordered];
+      let byePlayer = null;
+
+      if (pool.length % 2 === 1) {
+        // Give bye to lowest-ranked player who hasn't had a bye yet
+        let byeIdx = -1;
+        for (let i = pool.length - 1; i >= 0; i--) {
+          if (!pool[i].hadBye) {
+            byeIdx = i;
+            break;
+          }
+        }
+        if (byeIdx === -1) byeIdx = pool.length - 1;
+        byePlayer = pool.splice(byeIdx, 1)[0];
+      }
+
+      function pairBacktrack(rem, allowRematch) {
+        if (rem.length === 0) return [];
+        const first = rem[0];
+        for (let i = 1; i < rem.length; i++) {
+          const cand = rem[i];
+          if (!allowRematch && first.opponents.has(cand.id)) continue;
+          const nextRem = rem.filter((_, idx) => idx !== 0 && idx !== i);
+          const sub = pairBacktrack(nextRem, allowRematch);
+          if (sub !== null) {
+            return [[first.id, cand.id], ...sub];
+          }
+        }
+        return null;
+      }
+
+      let pairs = pairBacktrack(pool, false);
+      if (!pairs) {
+        pairs = pairBacktrack(pool, true) || [];
+      }
+
+      pairs.forEach(([p1, p2], idx) => {
+        matches.push({
+          id: `r${roundNumber}_m${idx + 1}`,
+          p1,
+          p2,
+          winner: null
+        });
+      });
+
+      if (byePlayer) {
+        matches.push({
+          id: `r${roundNumber}_bye`,
+          p1: byePlayer.id,
+          p2: null,
+          winner: "bye"
+        });
+      }
+
+      return matches;
+    }
+
+    async function startOrNextSwissRound(gameId) {
+      const existing = swissData[gameId] || { gameId, maxRounds: MAX_SWISS_ROUNDS, currentRound: 0, rounds: [], appliedToScorecard: false };
+      const rounds = [...(existing.rounds || [])];
+      const nextRoundNum = rounds.length + 1;
+
+      if (nextRoundNum > MAX_SWISS_ROUNDS) {
+        alert("Alle 4 Runden wurden bereits erstellt.");
+        return;
+      }
+
+      if (rounds.length > 0) {
+        const lastRound = rounds[rounds.length - 1];
+        const unfinished = (lastRound.matches || []).filter(m => !m.winner).length;
+        if (unfinished > 0) {
+          if (!confirm(`In Runde ${lastRound.roundNumber} fehlen noch ${unfinished} Ergebnis(se). Trotzdem Runde ${nextRoundNum} auslosen?`)) {
+            return;
+          }
+        }
+      }
+
+      const newMatches = generateSwissRoundMatches(gameId, nextRoundNum);
+      rounds.push({
+        roundNumber: nextRoundNum,
+        matches: newMatches
+      });
+
+      await setDoc(doc(db, "swiss", gameId), {
+        gameId,
+        maxRounds: MAX_SWISS_ROUNDS,
+        currentRound: nextRoundNum,
+        rounds,
+        appliedToScorecard: false,
+        updatedAt: Date.now()
+      });
+
+      // Automatically set as active game
+      await setDoc(doc(db, "config", "tournament"), { activeGameId: gameId }, { merge: true });
+
+      viewedSwissRound[gameId] = nextRoundNum;
+      showToast(`Runde ${nextRoundNum} ausgelost ✓`);
+    }
+
+    async function redrawCurrentSwissRound(gameId) {
+      const existing = swissData[gameId];
+      if (!existing || !existing.rounds || existing.rounds.length === 0) return;
+      const curNum = existing.rounds.length;
+      if (!confirm(`Runde ${curNum} wirklich neu auslosen? Alle bisherigen Ergebnisse aus Runde ${curNum} gehen verloren.`)) return;
+
+      const prevRounds = existing.rounds.slice(0, -1);
+      // Temporarily compute standings using only previous rounds
+      const savedCopy = swissData[gameId];
+      swissData[gameId] = { ...existing, rounds: prevRounds };
+      const newMatches = generateSwissRoundMatches(gameId, curNum);
+      swissData[gameId] = savedCopy;
+
+      const updatedRounds = [...prevRounds, { roundNumber: curNum, matches: newMatches }];
+      await setDoc(doc(db, "swiss", gameId), {
+        ...existing,
+        rounds: updatedRounds,
+        appliedToScorecard: false,
+        updatedAt: Date.now()
+      });
+      showToast(`Runde ${curNum} neu ausgelost ✓`);
+    }
+
+    async function resetSwissGame(gameId) {
+      const g = GAMES.find(x => x.id === gameId);
+      if (!confirm(`Alle Runden für "${g?.name}" löschen und neu starten?`)) return;
+      await deleteDoc(doc(db, "swiss", gameId));
+      viewedSwissRound[gameId] = 1;
+      showToast("Spiel-Runden zurückgesetzt");
+    }
+
+    async function setMatchResult(gameId, roundNumber, matchId, winnerVal) {
+      const existing = swissData[gameId];
+      if (!existing) return;
+      const rounds = (existing.rounds || []).map(r => {
+        if (r.roundNumber !== roundNumber) return r;
+        return {
+          ...r,
+          matches: (r.matches || []).map(m => {
+            if (m.id !== matchId) return m;
+            // Toggle off if clicking same value again
+            const nextVal = m.winner === winnerVal ? null : winnerVal;
+            return { ...m, winner: nextVal };
+          })
+        };
+      });
+
+      await updateDoc(doc(db, "swiss", gameId), {
+        rounds,
+        updatedAt: Date.now()
+      });
+      showToast("Ergebnis gespeichert ✓");
+    }
+
+    async function applySwissToScorecard(gameId) {
+      const g = GAMES.find(x => x.id === gameId);
+      const standings = computeSwissStandings(gameId);
+      if (standings.length === 0) return;
+
+      if (!confirm(`Aktuelle Endplatzierungen von "${g?.name}" für alle ${standings.length} Spieler direkt in die Punktekarte übernehmen?`)) {
+        return;
+      }
+
+      const batch = writeBatch(db);
+      for (const s of standings) {
+        batch.update(doc(db, "players", s.id), {
+          [gameId]: s.rank,
+          updatedAt: Date.now()
+        });
+      }
+      batch.set(doc(db, "swiss", gameId), { appliedToScorecard: true, updatedAt: Date.now() }, { merge: true });
+      await batch.commit();
+      showToast("Platzierungen in Punktekarte übernommen ✓");
+    }
+
+    // =========================================================
+    // SCORING LOGIC
+    // =========================================================
+    function getMaxFans() {
+      let max = 0;
+      for (const p of players) {
+        const v = Number(p.challengers);
+        if (p.challengers !== null && p.challengers !== undefined && p.challengers !== "" && !isNaN(v) && v > max) {
+          max = v;
+        }
+      }
+      return max;
+    }
+
+    function calcGamePoints(player, game) {
+      const raw = player[game.id];
+      if (raw === null || raw === undefined || raw === "") return null;
+      const val = Number(raw);
+      if (isNaN(val)) return null;
+
+      const N = players.length;
+
+      if (game.type === "challengers") {
+        const maxFans = getMaxFans();
+        if (maxFans <= 0) return 0;
+        return (val / maxFans) * 100;
+      }
+      if (game.type === "mk") {
+        return (val / 60) * 100;
+      }
+      if (game.type === "swiss") {
+        if (N <= 1) return 100;
+        const clampedRank = Math.max(1, Math.min(N, val));
+        return ((N - clampedRank) / (N - 1)) * 100;
+      }
+      if (game.type === "slf") {
+        return val;
+      }
+      return 0;
+    }
+
+    function calcTotalPoints(player) {
+      let sum = 0;
+      for (const g of GAMES) {
+        const pts = calcGamePoints(player, g);
+        if (pts !== null) sum += pts;
+      }
+      return sum;
+    }
+
+    function getRankedPlayers(filterId = "total") {
+      const list = players.map(p => {
+        let score = 0;
+        let hasScore = false;
+        let rawDisplay = "";
+
+        if (filterId === "total") {
+          score = calcTotalPoints(p);
+          const played = GAMES.filter(g => calcGamePoints(p, g) !== null).length;
+          hasScore = played > 0;
+          rawDisplay = `${played} von ${GAMES.length} Spielen`;
+        } else {
+          const g = GAMES.find(x => x.id === filterId);
+          const pts = calcGamePoints(p, g);
+          hasScore = pts !== null;
+          score = hasScore ? pts : -1;
+          if (hasScore) {
+            if (g.type === "challengers") rawDisplay = `${p[g.id]} Fans`;
+            else if (g.type === "mk") rawDisplay = `${p[g.id]} / 60 MK-Pkt.`;
+            else if (g.type === "swiss") rawDisplay = `Platz ${p[g.id]} von ${players.length}`;
+            else if (g.type === "slf") rawDisplay = `${p[g.id]} SLF-Pkt.`;
+          } else {
+            rawDisplay = "Noch kein Eintrag";
+          }
+        }
+        return { player: p, score, hasScore, rawDisplay };
+      });
+
+      list.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return (a.player.name || "").localeCompare(b.player.name || "", "de");
+      });
+
+      let currentRank = 1;
+      for (let i = 0; i < list.length; i++) {
+        if (i > 0 && Math.round(list[i].score * 10) !== Math.round(list[i - 1].score * 10)) {
+          currentRank = i + 1;
+        }
+        list[i].rank = list[i].hasScore ? currentRank : null;
+      }
+      return list;
+    }
+
+    // =========================================================
+    // FIRESTORE SYNC & SEEDING
+    // =========================================================
+    async function ensureInitialized() {
+      const cfgRef = doc(db, "config", "tournament");
+      const cfgSnap = await getDoc(cfgRef);
+
+      if (cfgSnap.exists()) {
+        const data = cfgSnap.data();
+        if (data.adminPin) adminPin = String(data.adminPin);
+        if (data.activeGameId !== undefined) activeGameId = data.activeGameId;
+      } else {
+        const existingPlayers = await getDocs(collection(db, "players"));
+        const batch = writeBatch(db);
+        if (existingPlayers.empty) {
+          for (let i = 1; i <= 14; i++) {
+            const id = "p" + String(i).padStart(2, "0");
+            batch.set(doc(db, "players", id), {
+              name: `Spieler ${i}`,
+              order: i,
+              challengers: null,
+              mariokart: null,
+              mariotennis: null,
+              overcooked: null,
+              warioware: null,
+              slf: null,
+              slfGrid: Array(48).fill(0),
+              updatedAt: Date.now()
+            });
+          }
+        }
+        batch.set(cfgRef, {
+          initialized: true,
+          adminPin: "1234",
+          activeGameId: "",
+          createdAt: Date.now()
+        });
+        await batch.commit();
+      }
+    }
+
+    function startListeners() {
+      onSnapshot(
+        doc(db, "config", "tournament"),
+        snap => {
+          if (snap.exists()) {
+            const d = snap.data();
+            if (d.adminPin) adminPin = String(d.adminPin);
+            activeGameId = d.activeGameId || "";
+            if (SWISS_GAMES.some(g => g.id === activeGameId) && !swissData[selectedSwissGameId]) {
+              selectedSwissGameId = activeGameId;
+            }
+            renderAll();
+          }
+        },
+        err => console.error("Config listener error:", err)
+      );
+
+      onSnapshot(
+        collection(db, "swiss"),
+        snap => {
+          const next = {};
+          snap.docs.forEach(d => {
+            next[d.id] = d.data();
+          });
+          swissData = next;
+          renderAll();
+        },
+        err => console.error("Swiss listener error:", err)
+      );
+
+      onSnapshot(
+        collection(db, "players"),
+        snap => {
+          hideError();
+          setStatus("live", "Live synchronisiert");
+          players = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+
+          if (!players.some(p => p.id === selectedPlayerId) && players.length > 0) {
+            selectedPlayerId = players[0].id;
+            localStorage.setItem("gt_selected_player", selectedPlayerId);
+          }
+
+          renderAll();
+        },
+        err => {
+          console.error("Firestore error:", err);
+          setStatus("error", "Verbindungsfehler");
+          showError(
+            `<strong>Keine Verbindung zu Firestore:</strong> ${err.message}<br/>` +
+            `Prüfe in der Firebase Console, ob <em>Firestore Database</em> im Testmodus erstellt wurde.`
+          );
+        }
+      );
+    }
+
+    async function updatePlayerField(playerId, field, value) {
+      try {
+        await updateDoc(doc(db, "players", playerId), {
+          [field]: value,
+          updatedAt: Date.now()
+        });
+        showToast("Gespeichert ✓");
+      } catch (err) {
+        console.error(err);
+        showError("Speichern fehlgeschlagen: " + err.message);
+      }
+    }
+
+    function debouncedUpdate(playerId, field, value) {
+      const key = `${playerId}_${field}`;
+      clearTimeout(saveTimers[key]);
+      saveTimers[key] = setTimeout(() => {
+        updatePlayerField(playerId, field, value);
+      }, 350);
+    }
+
+    // =========================================================
+    // RENDER FUNCTIONS
+    // =========================================================
+    function renderAll() {
+      document.getElementById("playerCountSubtitle").textContent = `${players.length} Spieler · 6 Spiele`;
+      renderGlobalLiveBanner();
+      renderPlayerSelect();
+      renderHeroStats();
+      renderScorecardGames();
+      renderMatchplan();
+      renderLeaderboardFilters();
+      renderLeaderboardList();
+      renderAdminLockState();
+      if (isAdminUnlocked) renderAdminPlayers();
+    }
+
+    function renderGlobalLiveBanner() {
+      const wrap = document.getElementById("globalLiveBanner");
+      if (activeTab === "admin" || !activeGameId) {
+        wrap.innerHTML = "";
+        return;
+      }
+
+      const g = GAMES.find(x => x.id === activeGameId);
+      if (!g) {
+        wrap.innerHTML = "";
+        return;
+      }
+
+      let roundText = "";
+      let myMatchHtml = "";
+
+      if (g.type === "swiss") {
+        const sd = swissData[g.id];
+        const rounds = sd?.rounds || [];
+        if (rounds.length > 0) {
+          const latest = rounds[rounds.length - 1];
+          roundText = ` · Runde ${latest.roundNumber} / ${MAX_SWISS_ROUNDS}`;
+
+          const myMatch = (latest.matches || []).find(m => m.p1 === selectedPlayerId || m.p2 === selectedPlayerId);
+          if (myMatch) {
+            if (myMatch.winner === "bye") {
+              myMatchHtml = `
+                <div class="live-my-match">
+                  <div>Dein Match (R${latest.roundNumber}): <strong>Freilos (Sieg!)</strong></div>
+                  ${activeTab !== "matchplan" ? `<button class="mini-link-btn" id="jumpMatchplanBtn">Matchplan</button>` : ""}
+                </div>`;
+            } else {
+              const oppId = myMatch.p1 === selectedPlayerId ? myMatch.p2 : myMatch.p1;
+              let statusSuffix = "";
+              if (myMatch.winner === "draw") statusSuffix = " (Unentschieden)";
+              else if (myMatch.winner) {
+                const iWon = (myMatch.winner === "p1" && myMatch.p1 === selectedPlayerId) ||
+                             (myMatch.winner === "p2" && myMatch.p2 === selectedPlayerId);
+                statusSuffix = iWon ? " (Gewonnen ✓)" : " (Verloren)";
+              }
+              myMatchHtml = `
+                <div class="live-my-match">
+                  <div>Dein Match (R${latest.roundNumber}): <strong>vs. ${escapeHtml(getPlayerName(oppId))}</strong>${statusSuffix}</div>
+                  ${activeTab !== "matchplan" ? `<button class="mini-link-btn" id="jumpMatchplanBtn">Matchplan</button>` : ""}
+                </div>`;
+            }
+          }
+        } else {
+          roundText = " · Warte auf Runde 1";
+        }
+      }
+
+      wrap.innerHTML = `
+        <div class="live-banner">
+          <div class="live-banner-top">
+            <span class="live-tag"><span class="live-tag-dot"></span> Aktuelles Spiel</span>
+            <span class="muted-note" style="color:#cbd5e1; font-weight:600;">${roundText.replace(/^ · /, "")}</span>
+          </div>
+          <div class="live-game-name">${g.name}</div>
+          ${myMatchHtml}
+        </div>`;
+
+      const jumpBtn = document.getElementById("jumpMatchplanBtn");
+      if (jumpBtn) {
+        jumpBtn.addEventListener("click", () => {
+          if (g.type === "swiss") selectedSwissGameId = g.id;
+          switchTab("matchplan");
+          renderMatchplan();
+        });
+      }
+    }
+
+    function renderMatchplan() {
+      // 1. Active Game Selector Card
+      const ctrlWrap = document.getElementById("activeGameControlWrap");
+      const activeGameObj = GAMES.find(g => g.id === activeGameId);
+
+      if (isAdminUnlocked) {
+        ctrlWrap.innerHTML = `
+          <p class="muted-note" style="margin:0 0 10px 0;">
+            Wähle aus, welches Spiel gerade läuft – alle Spieler sehen es sofort live oben in der App.
+          </p>
+          <select id="activeGameSelect">
+            <option value="">– Pause / Kein aktives Spiel –</option>
+            ${GAMES.map(g => `<option value="${g.id}" ${activeGameId === g.id ? "selected" : ""}>${g.name}</option>`).join("")}
+          </select>`;
+
+        document.getElementById("activeGameSelect").addEventListener("change", async e => {
+          const val = e.target.value;
+          await setDoc(doc(db, "config", "tournament"), { activeGameId: val }, { merge: true });
+          if (SWISS_GAMES.some(g => g.id === val)) {
+            selectedSwissGameId = val;
+          }
+          showToast(val ? "Aktuelles Spiel aktualisiert ✓" : "Status auf Pause gesetzt");
+        });
+      } else {
+        ctrlWrap.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:700; font-size:1rem;">${activeGameObj ? activeGameObj.name : "Noch kein Spiel aktiv"}</div>
+              <div class="muted-note">Admin kann Spiel wechseln & Runden auslosen.</div>
+            </div>
+            <button class="btn secondary" id="mpUnlockAdminBtn" style="padding:8px 12px; font-size:0.82rem;">🔒 Admin</button>
+          </div>`;
+
+        document.getElementById("mpUnlockAdminBtn").addEventListener("click", () => {
+          switchTab("admin");
+          document.getElementById("pinInput")?.focus();
+        });
+      }
+
+      // 2. Swiss Game Selector Pills
+      const tabsWrap = document.getElementById("swissGameTabs");
+      tabsWrap.innerHTML = SWISS_GAMES.map(g => {
+        const sd = swissData[g.id];
+        const rCount = sd?.rounds?.length || 0;
+        const suffix = rCount > 0 ? ` (R${rCount}/${MAX_SWISS_ROUNDS})` : "";
+        return `<button class="filter-pill ${selectedSwissGameId === g.id ? "active" : ""}" data-swiss-game="${g.id}">${g.name}${suffix}</button>`;
+      }).join("");
+
+      tabsWrap.querySelectorAll("[data-swiss-game]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedSwissGameId = btn.dataset.swissGame;
+          renderMatchplan();
+        });
+      });
+
+      // 3. Main Swiss View
+      const mainWrap = document.getElementById("swissMainContainer");
+      const game = SWISS_GAMES.find(g => g.id === selectedSwissGameId) || SWISS_GAMES[0];
+      const sd = swissData[game.id];
+      const rounds = sd?.rounds || [];
+
+      if (rounds.length === 0) {
+        mainWrap.innerHTML = `
+          <div class="card" style="text-align:center; padding: 24px 16px;">
+            <h2>⚔️ ${game.name}</h2>
+            <p class="muted-note" style="margin-bottom:16px;">
+              Noch keine Paarungen ausgelost. Es werden <strong>4 Runden</strong> im Schweizer System mit den aktuell <strong>${players.length} Spielern</strong> gespielt.
+            </p>
+            ${isAdminUnlocked
+              ? `<button class="btn full" id="startRound1Btn">🎲 Runde 1 auslosen & starten</button>`
+              : `<div class="muted-note">Warte darauf, dass der Turnier-Admin Runde 1 startet.</div>`
+            }
+          </div>`;
+
+        document.getElementById("startRound1Btn")?.addEventListener("click", () => startOrNextSwissRound(game.id));
+        return;
+      }
+
+      const latestRoundNum = rounds.length;
+      if (!viewedSwissRound[game.id] || viewedSwissRound[game.id] > latestRoundNum) {
+        viewedSwissRound[game.id] = latestRoundNum;
+      }
+      const viewNum = viewedSwissRound[game.id];
+      const currentRoundObj = rounds.find(r => r.roundNumber === viewNum) || rounds[rounds.length - 1];
+
+      const matches = currentRoundObj.matches || [];
+      const doneCount = matches.filter(m => !!m.winner).length;
+      const allLatestDone = (rounds[rounds.length - 1].matches || []).every(m => !!m.winner);
+
+      // Sort matches so user's own match appears first
+      const sortedMatches = [...matches].sort((a, b) => {
+        const aMe = (a.p1 === selectedPlayerId || a.p2 === selectedPlayerId) ? 0 : 1;
+        const bMe = (b.p1 === selectedPlayerId || b.p2 === selectedPlayerId) ? 0 : 1;
+        return aMe - bMe;
+      });
+
+      const standings = computeSwissStandings(game.id);
+      const ptsByPlayer = {};
+      standings.forEach(s => { ptsByPlayer[s.id] = s.pts; });
+
+      const roundTabsHtml = `
+        <div class="round-tabs">
+          ${rounds.map(r => {
+            const rDone = (r.matches || []).every(m => !!m.winner);
+            return `<button class="round-tab ${r.roundNumber === viewNum ? "active" : ""}" data-view-round="${r.roundNumber}">
+              Runde ${r.roundNumber}${rDone ? " ✓" : ""}
+            </button>`;
+          }).join("")}
+        </div>`;
+
+      const matchesHtml = sortedMatches.map((m, idx) => {
+        const isMyMatch = m.p1 === selectedPlayerId || m.p2 === selectedPlayerId;
+
+        if (m.winner === "bye" || !m.p2) {
+          return `
+            <div class="match-card ${isMyMatch ? "my-match" : ""}">
+              <div class="match-meta">
+                <span>Freilos ${isMyMatch ? "· DEIN MATCH" : ""}</span>
+                <span>+1 Punkt</span>
+              </div>
+              <div class="bye-box">
+                <strong>${escapeHtml(getPlayerName(m.p1))}</strong>
+                <span style="color:var(--success); font-weight:700;">Freilos (Sieg)</span>
+              </div>
+            </div>`;
+        }
+
+        const p1Name = getPlayerName(m.p1);
+        const p2Name = getPlayerName(m.p2);
+        const p1Class = m.winner === "p1" ? "winner" : (m.winner === "p2" ? "loser" : "");
+        const p2Class = m.winner === "p2" ? "winner" : (m.winner === "p1" ? "loser" : "");
+        const drawClass = m.winner === "draw" ? "selected" : "";
+
+        return `
+          <div class="match-card ${isMyMatch ? "my-match" : ""}">
+            <div class="match-meta">
+              <span>Match ${idx + 1} ${isMyMatch ? "· <strong>DEIN MATCH</strong>" : ""}</span>
+              <span>${m.winner ? "Ergebnis eingetragen ✓" : "Sieger antippen"}</span>
+            </div>
+            <div class="match-grid">
+              <button type="button" class="match-player-btn ${p1Class}" data-res-match="${m.id}" data-res-val="p1">
+                <span>${escapeHtml(p1Name)}</span>
+                <span class="mp-sub">${m.winner === "p1" ? "🏆 Sieger" : `${fmt(ptsByPlayer[m.p1] || 0)} Pkt.`}</span>
+              </button>
+              <button type="button" class="match-draw-btn ${drawClass}" data-res-match="${m.id}" data-res-val="draw" title="Unentschieden">
+                <span>½</span>
+                <span style="font-size:0.6rem;">Remis</span>
+              </button>
+              <button type="button" class="match-player-btn ${p2Class}" data-res-match="${m.id}" data-res-val="p2">
+                <span>${escapeHtml(p2Name)}</span>
+                <span class="mp-sub">${m.winner === "p2" ? "🏆 Sieger" : `${fmt(ptsByPlayer[m.p2] || 0)} Pkt.`}</span>
+              </button>
+            </div>
+          </div>`;
+      }).join("");
+
+      // Admin action buttons for Swiss progression
+      let adminControlsHtml = "";
+      if (isAdminUnlocked) {
+        const canNext = latestRoundNum < MAX_SWISS_ROUNDS;
+        adminControlsHtml = `
+          <div class="card">
+            <h2>🛠️ Runden-Steuerung (${game.name})</h2>
+            <div class="muted-note" style="margin-bottom:10px;">
+              Runde ${viewNum}: ${doneCount} von ${matches.length} Matches fertig.
+            </div>
+            <div class="btn-stack">
+              ${canNext ? `
+                <button class="btn full ${allLatestDone ? "success" : ""}" id="nextRoundBtn">
+                  🎲 Runde ${latestRoundNum + 1} von ${MAX_SWISS_ROUNDS} auslosen (Schweizer System)
+                </button>` : `
+                <button class="btn success full" id="applyScorecardBtn">
+                  ${sd.appliedToScorecard ? "✓ Erneut in Punktekarte übernehmen" : "🏆 Endplatzierungen in Punktekarte übernehmen"}
+                </button>`
+              }
+              ${canNext && latestRoundNum > 0 ? `
+                <button class="btn secondary full" id="applyScorecardBtn">
+                  Zwischenstand in Punktekarte übernehmen
+                </button>` : ""}
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button class="btn secondary" id="redrawRoundBtn">↻ Runde ${latestRoundNum} neu losen</button>
+                <button class="btn danger" id="resetSwissBtn">🗑️ Spiel zurücksetzen</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // Swiss Standings Table
+      const N = players.length;
+      const standingsHtml = `
+        <div class="card">
+          <h2>📊 Schweizer Tabelle – ${game.name}</h2>
+          <p class="muted-note" style="margin:0 0 10px 0;">
+            Sortiert nach Punkten (Sieg = 1, Remis = 0,5) und Buchholz-Wertung (Stärke der Gegner).
+          </p>
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Spieler</th>
+                <th class="num">S-U-N</th>
+                <th class="num">Pkt</th>
+                <th class="num">BH</th>
+                <th class="num">Turnier</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${standings.map(s => {
+                const tourneyPts = N > 1 ? ((N - s.rank) / (N - 1)) * 100 : 100;
+                return `
+                  <tr class="${s.id === selectedPlayerId ? "is-me-row" : ""}">
+                    <td><strong>${s.rank}.</strong></td>
+                    <td>${escapeHtml(s.name)}</td>
+                    <td class="num" style="color:var(--text-muted);">${s.wins}-${s.draws}-${s.losses}</td>
+                    <td class="num"><strong>${fmt(s.pts)}</strong></td>
+                    <td class="num" style="color:var(--text-muted);">${fmt(s.buchholz)}</td>
+                    <td class="num" style="color:var(--accent); font-weight:700;">${fmt(tourneyPts)}</td>
+                  </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>`;
+
+      mainWrap.innerHTML = roundTabsHtml + matchesHtml + adminControlsHtml + standingsHtml;
+
+      // Bind Round Tabs
+      mainWrap.querySelectorAll("[data-view-round]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          viewedSwissRound[game.id] = Number(btn.dataset.viewRound);
+          renderMatchplan();
+        });
+      });
+
+      // Bind Match Result Buttons
+      mainWrap.querySelectorAll("[data-res-match]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const matchId = btn.dataset.resMatch;
+          const val = btn.dataset.resVal;
+          setMatchResult(game.id, viewNum, matchId, val);
+        });
+      });
+
+      // Bind Admin Swiss Buttons
+      document.getElementById("nextRoundBtn")?.addEventListener("click", () => startOrNextSwissRound(game.id));
+      document.getElementById("redrawRoundBtn")?.addEventListener("click", () => redrawCurrentSwissRound(game.id));
+      document.getElementById("resetSwissBtn")?.addEventListener("click", () => resetSwissGame(game.id));
+      document.getElementById("applyScorecardBtn")?.addEventListener("click", () => applySwissToScorecard(game.id));
+    }
+
+    function renderPlayerSelect() {
+      const sel = document.getElementById("playerSelect");
+      const prev = selectedPlayerId;
+      sel.innerHTML = players
+        .map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`)
+        .join("");
+      if (prev && players.some(p => p.id === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function renderHeroStats() {
+      const ranked = getRankedPlayers("total");
+      const me = ranked.find(r => r.player.id === selectedPlayerId);
+      const rankEl = document.getElementById("myRankDisplay");
+      const totalEl = document.getElementById("myTotalDisplay");
+
+      if (!me) {
+        rankEl.textContent = "–";
+        totalEl.textContent = "0";
+        return;
+      }
+      rankEl.textContent = me.rank ? `#${me.rank} / ${players.length}` : "–";
+      totalEl.textContent = fmt(me.score);
+    }
+
+    function renderScorecardGames() {
+      const container = document.getElementById("gamesContainer");
+      const player = players.find(p => p.id === selectedPlayerId);
+      if (!player) {
+        container.innerHTML = `<div class="card">Keine Spieler vorhanden.</div>`;
+        return;
+      }
+
+      const activeId = document.activeElement?.id;
+      const maxFans = getMaxFans();
+      const N = players.length;
+
+      container.innerHTML = GAMES.map(game => {
+        const pts = calcGamePoints(player, game);
+        const raw = player[game.id];
+        const ptsDisplay = pts !== null ? fmt(pts) : "–";
+        const isCurrent = activeGameId === game.id;
+
+        let controlHtml = "";
+        let extraDesc = game.desc;
+
+        if (game.type === "challengers") {
+          if (maxFans > 0) {
+            extraDesc += ` Aktueller Höchstwert: <strong>${maxFans} Fans</strong>.`;
+          }
+          controlHtml = `
+            <div class="input-row">
+              <input type="number" min="0" step="1" inputmode="numeric"
+                id="inp-${game.id}" data-game="${game.id}"
+                placeholder="Deine Fan-Anzahl eingeben..."
+                value="${raw !== null && raw !== undefined ? raw : ""}" />
+              <button class="clear-btn" data-clear="${game.id}">Leeren</button>
+            </div>`;
+        } else if (game.type === "mk") {
+          controlHtml = `
+            <div class="input-row">
+              <input type="number" min="0" max="60" step="1" inputmode="numeric"
+                id="inp-${game.id}" data-game="${game.id}"
+                placeholder="Mario Kart Punkte (0 – 60)"
+                value="${raw !== null && raw !== undefined ? raw : ""}" />
+              <button class="clear-btn" data-clear="${game.id}">Leeren</button>
+            </div>`;
+        } else if (game.type === "swiss") {
+          let options = `<option value="">– Noch nicht gespielt –</option>`;
+          for (let r = 1; r <= N; r++) {
+            const previewPts = N > 1 ? ((N - r) / (N - 1)) * 100 : 100;
+            const sel = Number(raw) === r ? "selected" : "";
+            options += `<option value="${r}" ${sel}>Platz ${r} (${fmt(previewPts)} Pkt.)</option>`;
+          }
+          controlHtml = `
+            <div class="input-row">
+              <select id="inp-${game.id}" data-game="${game.id}">${options}</select>
+              <button type="button" class="clear-btn" data-open-swiss="${game.id}">⚔️ Plan</button>
+            </div>`;
+        } else if (game.type === "slf") {
+          const grid = Array.isArray(player.slfGrid) && player.slfGrid.length === 48
+            ? player.slfGrid
+            : Array(48).fill(0);
+
+          let roundsHtml = "";
+          for (let r = 0; r < 6; r++) {
+            let roundSum = 0;
+            let cellsHtml = "";
+            for (let c = 0; c < 8; c++) {
+              const idx = r * 8 + c;
+              const v = Number(grid[idx]) || 0;
+              roundSum += v;
+              cellsHtml += `
+                <button type="button" class="slf-cell" data-slf-idx="${idx}" data-val="${v}">
+                  <span>K${c + 1}</span>${v}
+                </button>`;
+            }
+            roundsHtml += `
+              <div class="slf-round">
+                <div class="slf-round-head">
+                  <span>Runde ${r + 1}</span>
+                  <span>${roundSum} Pkt.</span>
+                </div>
+                <div class="slf-cats">${cellsHtml}</div>
+              </div>`;
+          }
+
+          controlHtml = `
+            <div class="input-row">
+              <input type="number" min="0" max="144" step="1" inputmode="numeric"
+                id="inp-${game.id}" data-game="${game.id}"
+                placeholder="Gesamtpunkte (0 – 144)"
+                value="${raw !== null && raw !== undefined ? raw : ""}" />
+              <button class="clear-btn" data-clear="${game.id}">Leeren</button>
+            </div>
+            <button type="button" class="slf-toggle" id="slfToggleBtn">
+              ${slfCalcOpen ? "▲ 6-Runden-Rechner ausblenden" : "▼ 6-Runden-Rechner (8 Kategorien) öffnen"}
+            </button>
+            <div class="slf-calc ${slfCalcOpen ? "open" : ""}" id="slfCalcBox">
+              <div class="slf-legend">
+                <span>Tippen zum Wechseln:</span>
+                <span><strong>0</strong> = Nichts</span>
+                <span><strong>1</strong> = Doppelt</span>
+                <span><strong>2</strong> = Einzigartig</span>
+                <span><strong>3</strong> = Allein</span>
+              </div>
+              ${roundsHtml}
+            </div>`;
+        }
+
+        return `
+          <div class="game-card ${isCurrent ? "is-active-game" : ""}">
+            <div class="game-header">
+              <div class="game-title-wrap">
+                <h3 class="game-title">${game.name} ${isCurrent ? "🔴" : ""}</h3>
+                <span class="badge ${game.badgeClass}">${game.badge}</span>
+              </div>
+              <div class="game-points-pill">
+                <div class="game-points-num">${ptsDisplay}</div>
+                <div class="game-points-sub">Turnierpkt.</div>
+              </div>
+            </div>
+            <p class="game-desc">${extraDesc}</p>
+            ${controlHtml}
+          </div>`;
+      }).join("");
+
+      container.querySelectorAll("input[data-game]").forEach(inp => {
+        inp.addEventListener("input", e => {
+          const gameId = e.target.dataset.game;
+          const strVal = e.target.value.trim();
+          if (strVal === "") {
+            debouncedUpdate(selectedPlayerId, gameId, null);
+            return;
+          }
+          let num = Number(strVal);
+          if (isNaN(num) || num < 0) num = 0;
+          if (gameId === "mariokart" && num > 60) num = 60;
+          if (gameId === "slf" && num > 144) num = 144;
+          debouncedUpdate(selectedPlayerId, gameId, num);
+        });
+      });
+
+      container.querySelectorAll("select[data-game]").forEach(sel => {
+        sel.addEventListener("change", e => {
+          const gameId = e.target.dataset.game;
+          const val = e.target.value === "" ? null : Number(e.target.value);
+          updatePlayerField(selectedPlayerId, gameId, val);
+        });
+      });
+
+      container.querySelectorAll("[data-open-swiss]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedSwissGameId = btn.dataset.openSwiss;
+          switchTab("matchplan");
+          renderMatchplan();
+        });
+      });
+
+      container.querySelectorAll("button[data-clear]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          const gameId = e.target.dataset.clear;
+          if (gameId === "slf") {
+            updateDoc(doc(db, "players", selectedPlayerId), {
+              slf: null,
+              slfGrid: Array(48).fill(0),
+              updatedAt: Date.now()
+            }).then(() => showToast("Gelöscht ✓"));
+          } else {
+            updatePlayerField(selectedPlayerId, gameId, null);
+          }
+        });
+      });
+
+      const slfToggle = document.getElementById("slfToggleBtn");
+      if (slfToggle) {
+        slfToggle.addEventListener("click", () => {
+          slfCalcOpen = !slfCalcOpen;
+          renderScorecardGames();
+        });
+      }
+
+      container.querySelectorAll(".slf-cell").forEach(cell => {
+        cell.addEventListener("click", () => {
+          const idx = Number(cell.dataset.slfIdx);
+          const p = players.find(x => x.id === selectedPlayerId);
+          if (!p) return;
+          const grid = Array.isArray(p.slfGrid) && p.slfGrid.length === 48
+            ? [...p.slfGrid]
+            : Array(48).fill(0);
+          grid[idx] = ((Number(grid[idx]) || 0) + 1) % 4;
+          const sum = grid.reduce((acc, v) => acc + (Number(v) || 0), 0);
+          updateDoc(doc(db, "players", selectedPlayerId), {
+            slfGrid: grid,
+            slf: sum,
+            updatedAt: Date.now()
+          }).then(() => showToast(`SLF: ${sum} Pkt. ✓`));
+        });
+      });
+
+      if (activeId && document.getElementById(activeId)) {
+        const el = document.getElementById(activeId);
+        if (el.tagName === "INPUT") {
+          el.focus();
+          const v = el.value;
+          el.value = "";
+          el.value = v;
+        }
+      }
+    }
+
+    function renderLeaderboardFilters() {
+      const wrap = document.getElementById("lbFilters");
+      const items = [{ id: "total", name: "Gesamtwertung" }, ...GAMES.map(g => ({ id: g.id, name: g.name }))];
+      wrap.innerHTML = items
+        .map(it => `<button class="filter-pill ${activeLeaderboardFilter === it.id ? "active" : ""}" data-filter="${it.id}">${it.name}</button>`)
+        .join("");
+
+      wrap.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeLeaderboardFilter = btn.dataset.filter;
+          renderLeaderboardFilters();
+          renderLeaderboardList();
+        });
+      });
+    }
+
+    function renderLeaderboardList() {
+      const listEl = document.getElementById("lbList");
+      const ranked = getRankedPlayers(activeLeaderboardFilter);
+
+      listEl.innerHTML = ranked.map(item => {
+        const p = item.player;
+        const isMe = p.id === selectedPlayerId;
+        const isExpanded = activeLeaderboardFilter === "total" && expandedPlayerIds.has(p.id);
+        const rankClass = item.rank === 1 ? "rank-1" : item.rank === 2 ? "rank-2" : item.rank === 3 ? "rank-3" : "";
+        const rankLabel = item.rank === 1 ? "🥇" : item.rank === 2 ? "🥈" : item.rank === 3 ? "🥉" : (item.rank ? item.rank : "–");
+
+        let detailsHtml = "";
+        if (activeLeaderboardFilter === "total") {
+          detailsHtml = `
+            <div class="lb-details">
+              <div class="detail-grid">
+                ${GAMES.map(g => {
+                  const pts = calcGamePoints(p, g);
+                  return `
+                    <div class="detail-chip">
+                      <span class="detail-chip-name">${g.name}</span>
+                      <span class="detail-chip-val">${pts !== null ? fmt(pts) + " Pkt." : "–"}</span>
+                    </div>`;
+                }).join("")}
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="lb-item ${isMe ? "is-me" : ""} ${isExpanded ? "expanded" : ""}" data-pid="${p.id}">
+            <div class="lb-row">
+              <div class="rank-badge ${rankClass}">${rankLabel}</div>
+              <div class="lb-name-wrap">
+                <div class="lb-name">
+                  <span>${escapeHtml(p.name)}</span>
+                  ${isMe ? `<span class="me-tag">DU</span>` : ""}
+                </div>
+                <div class="lb-sub">${item.rawDisplay}${activeLeaderboardFilter === "total" ? " · Tippen für Details" : ""}</div>
+              </div>
+              <div class="lb-score">
+                <div class="lb-score-main">${item.hasScore ? fmt(item.score) : "–"}</div>
+                <div class="lb-score-unit">Punkte</div>
+              </div>
+            </div>
+            ${detailsHtml}
+          </div>`;
+      }).join("");
+
+      if (activeLeaderboardFilter === "total") {
+        listEl.querySelectorAll(".lb-item").forEach(card => {
+          card.querySelector(".lb-row").addEventListener("click", () => {
+            const pid = card.dataset.pid;
+            if (expandedPlayerIds.has(pid)) expandedPlayerIds.delete(pid);
+            else expandedPlayerIds.add(pid);
+            card.classList.toggle("expanded");
+          });
+        });
+      }
+    }
+
+    function renderAdminLockState() {
+      document.getElementById("adminLockCard").style.display = isAdminUnlocked ? "none" : "block";
+      document.getElementById("adminPanel").style.display = isAdminUnlocked ? "block" : "none";
+    }
+
+    function renderAdminPlayers() {
+      document.getElementById("adminPlayerCount").textContent = players.length;
+      const list = document.getElementById("adminPlayersList");
+      list.innerHTML = players.map(p => `
+        <div class="admin-player-row">
+          <input type="text" value="${escapeAttr(p.name)}" data-rename-id="${p.id}" />
+          <button class="icon-btn" title="Namen speichern" data-save-name="${p.id}">💾</button>
+          <button class="icon-btn del" title="Spieler entfernen" data-del-id="${p.id}">🗑️</button>
+        </div>`).join("");
+
+      list.querySelectorAll("[data-save-name]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const pid = btn.dataset.saveName;
+          const inp = list.querySelector(`input[data-rename-id="${pid}"]`);
+          const newName = inp.value.trim();
+          if (!newName) return;
+          updatePlayerField(pid, "name", newName);
+        });
+      });
+
+      list.querySelectorAll("[data-del-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const pid = btn.dataset.delId;
+          const p = players.find(x => x.id === pid);
+          if (!p) return;
+          if (!confirm(`"${p.name}" wirklich aus dem Turnier entfernen?`)) return;
+          await deleteDoc(doc(db, "players", pid));
+          showToast("Spieler entfernt");
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g, "&quot;");
+    }
+
+    // Event Listeners
+    document.getElementById("playerSelect").addEventListener("change", e => {
+      selectedPlayerId = e.target.value;
+      localStorage.setItem("gt_selected_player", selectedPlayerId);
+      renderGlobalLiveBanner();
+      renderHeroStats();
+      renderScorecardGames();
+      renderMatchplan();
+      renderLeaderboardList();
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === adminPin) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem("gt_admin_unlocked", "1");
+        document.getElementById("pinError").style.display = "none";
+        renderAll();
+        showToast("Admin entsperrt ✓");
+      } else {
+        document.getElementById("pinError").style.display = "block";
+      }
+    });
+
+    document.getElementById("addPlayerBtn").addEventListener("click", async () => {
+      const inp = document.getElementById("newPlayerName");
+      const name = inp.value.trim();
+      if (!name) return;
+      const maxOrder = players.reduce((m, p) => Math.max(m, p.order || 0), 0);
+      const id = "p_" + Date.now();
+      await setDoc(doc(db, "players", id), {
+        name,
+        order: maxOrder + 1,
+        challengers: null,
+        mariokart: null,
+        mariotennis: null,
+        overcooked: null,
+        warioware: null,
+        slf: null,
+        slfGrid: Array(48).fill(0),
+        updatedAt: Date.now()
+      });
+      inp.value = "";
+      showToast("Spieler hinzugefügt ✓");
+    });
+
+    document.getElementById("savePinBtn").addEventListener("click", async () => {
+      const newPin = document.getElementById("newPinInput").value.trim();
+      if (newPin.length < 3) {
+        alert("Bitte mindestens 3 Zeichen für die PIN eingeben.");
+        return;
+      }
+      await setDoc(doc(db, "config", "tournament"), { adminPin: newPin }, { merge: true });
+      adminPin = newPin;
+      document.getElementById("newPinInput").value = "";
+      showToast("PIN aktualisiert ✓");
+    });
+
+    document.getElementById("resetScoresBtn").addEventListener("click", async () => {
+      if (!confirm("Wirklich ALLE Punkte und Schweizer-System-Runden zurücksetzen?")) return;
+      if (!confirm("Ganz sicher? Diese Aktion kann nicht rückgängig gemacht werden.")) return;
+      const batch = writeBatch(db);
+      for (const p of players) {
+        batch.update(doc(db, "players", p.id), {
+          challengers: null,
+          mariokart: null,
+          mariotennis: null,
+          overcooked: null,
+          warioware: null,
+          slf: null,
+          slfGrid: Array(48).fill(0),
+          updatedAt: Date.now()
+        });
+      }
+      for (const g of SWISS_GAMES) {
+        batch.delete(doc(db, "swiss", g.id));
+      }
+      batch.set(doc(db, "config", "tournament"), { activeGameId: "" }, { merge: true });
+      await batch.commit();
+      showToast("Alles zurückgesetzt ✓");
+    });
+
+    // Boot
+    ensureInitialized()
+      .then(() => startListeners())
+      .catch(err => {
+        console.error(err);
+        setStatus("error", "Fehler");
+        showError(
+          `<strong>Initialisierung fehlgeschlagen:</strong> ${err.message}<br/>` +
+          `Stelle sicher, dass du in Firebase unter <em>Build &gt; Firestore Database</em> eine Datenbank im <strong>Testmodus</strong> erstellt hast.`
+        );
+      });
+  </script>
+</body>
+</html>
